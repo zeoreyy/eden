@@ -27,7 +27,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/s\//, /^\/painel/],
         runtimeCaching: [
           // Offline: the last programme we fetched (spec: offline last data).
           {

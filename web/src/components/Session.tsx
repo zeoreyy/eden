@@ -3,6 +3,7 @@ import type { Session } from "@eden/shared";
 import { useT } from "../lib/i18n.ts";
 import { hhmm } from "../lib/time.ts";
 import { isArthouse } from "../lib/programme.ts";
+import { track } from "../lib/track.ts";
 
 /** iOS-style share glyph, drawn here (no icon font). */
 export function ShareGlyph({ size = 14 }: { size?: number }) {
@@ -26,15 +27,16 @@ function GoGlyph() {
  * Session chip: time · cinema · room/label. Opens the official URL (session > film > venue).
  * In the film sheet it also gets a small share button, and the session someone shared with you is lit.
  */
-export function Chip({ s, showCinema = true, badge = false, lit = false, onShare }: {
-  s: Session; showCinema?: boolean; badge?: boolean; lit?: boolean; onShare?: () => void;
+export function Chip({ s, filmTitle, showCinema = true, badge = false, lit = false, onShare }: {
+  s: Session; filmTitle?: string; showCinema?: boolean; badge?: boolean; lit?: boolean; onShare?: () => void;
 }) {
   const { t } = useT();
   const cinema = CINEMA_BY_ID.get(s.cinemaId);
   const detail = [s.room, s.label].filter(Boolean).join(" · ");
   const autor = badge && isArthouse(s);
   const chip = (
-    <a className={lit ? "chip lit" : "chip"} href={s.url} target="_blank" rel="noopener noreferrer" data-session={s.id}>
+    <a className={lit ? "chip lit" : "chip"} href={s.url} target="_blank" rel="noopener noreferrer" data-session={s.id}
+      onClick={() => track("book", { film: s.filmKey, title: filmTitle, cinema: s.cinemaId })}>
       <span className="chip-time"><time dateTime={s.startsAt}>{hhmm(s.startsAt)}</time><GoGlyph /></span>
       {showCinema && <span className="where">{cinema?.shortName}</span>}
       <span className="what">{autor && <span className="badge">{t.badge}</span>}{detail || " "}</span>

@@ -41,7 +41,7 @@ export function FilmCard({ film, sessions, onOpen, eager = false, showCinema = t
         </div>
       </div>
       <div className="chips">
-        {shown.map((s) => <Chip key={s.id} s={s} badge={badge} showCinema={showCinema} />)}
+        {shown.map((s) => <Chip key={s.id} s={s} filmTitle={film.title} badge={badge} showCinema={showCinema} />)}
         {shown.length < sessions.length && <MoreChip n={sessions.length - shown.length} onOpen={onOpen} />}
       </div>
     </article>

@@ -3,6 +3,7 @@ import { CINEMA_BY_ID } from "@eden/shared";
 import type { Film, Session } from "@eden/shared";
 import type { Lang, Strings } from "./i18n.ts";
 import { addDays, dayOfMonth, hhmm, weekdayShort } from "./time.ts";
+import { track } from "./track.ts";
 
 const listeners = new Set<(msg: string) => void>();
 /** Tiny toast bus (one message at a time, rendered by <Toaster/>). */
@@ -28,6 +29,7 @@ export function whenText(s: Session, today: string, lang: Lang, t: Strings): str
 /** "The Hunger Games · hoje 21:30 · Odivelas?" + https://…/s/<session id> (the Worker turns it into a poster preview). */
 export function shareSession(film: Film, s: Session, today: string, lang: Lang, t: Strings): Promise<void> {
   const cinema = CINEMA_BY_ID.get(s.cinemaId)?.shortName ?? "";
+  track("share", { film: film.key, title: film.title, cinema: s.cinemaId });
   return shareOrCopy(t.shareText(film.title, whenText(s, today, lang, t), cinema), `${location.origin}/s/${s.id}`, t.copied);
 }
 
@@ -56,6 +58,7 @@ export function prepareShareVideo(): void {
  */
 export async function shareApp(t: Strings): Promise<void> {
   const text = `${t.shareAppText}\n${APP_URL}`;
+  track("share_app");
   if (navigator.share) {
     try {
       if (video && navigator.canShare?.({ files: [video] })) await navigator.share({ title: "eden", text, files: [video] });

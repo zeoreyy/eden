@@ -15,6 +15,7 @@ import { InstallPrompt } from "./components/InstallPrompt.tsx";
 import { SearchBar } from "./components/Search.tsx";
 import { Splash } from "./components/Splash.tsx";
 import { Tour, tourSeen } from "./components/Tour.tsx";
+import { track } from "./lib/track.ts";
 
 type Go = (r: Route, o?: { replace?: boolean }) => void;
 
@@ -26,6 +27,7 @@ export function App() {
   const [load, retry] = useProgramme();
   const [route, go] = useRoute();
   const [info, setInfo] = useState(false);
+  useEffect(() => { track("visit"); }, []);
   // Guided tour: once per device, after the splash has walked you in (or replayed from the info sheet).
   const [tour, setTour] = useState(false);
   useEffect(() => {

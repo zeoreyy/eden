@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1a1613">
+<title>eden · painel</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --sala:#1a1613; --balcao:#241f1a; --noite:#0e0c0c; --trav:#ece1cf; --po:#a89a84; --pedra:#d6a892; --luz:#fff1dc; --fio:rgb(236 225 207 / .16); color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sala); color: var(--trav); font: 400 15px/1.45 Jost, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font: 400 2rem/1 Limelight, serif; margin: 0; }
+  h1 small { font: 400 1rem Jost, sans-serif; color: var(--po); margin-left: 6px; }
+  h2 { font-size: .9375rem; font-weight: 600; margin: 0 0 10px; }
+  .muted { color: var(--po); }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 18px 0; }
+  .seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--fio); border-radius: 12px 12px 4px 4px; overflow: hidden; }
+  .seg button { min-height: 36px; padding: 0 14px; background: none; border: 0; color: var(--po); font: inherit; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--fio); }
+  .seg button[aria-pressed="true"] { color: var(--trav); font-weight: 600; background: rgb(255 241 220 / .07); box-shadow: inset 0 -2px 0 var(--luz); }
+  label.check { display: inline-flex; gap: 8px; align-items: center; color: var(--po); font-size: .875rem; cursor: pointer; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile { background: var(--balcao); border-radius: 14px 14px 4px 4px; padding: 14px; }
+  .tile .k { color: var(--po); font-size: .8125rem; }
+  .tile .v { font: 600 1.75rem/1.1 Jost, sans-serif; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .tile .s { color: var(--po); font-size: .75rem; margin-top: 2px; }
+  .tile.hero { outline: 1px solid rgb(214 168 146 / .45); }
+  .tile.hero .v { color: var(--pedra); }
+  section { margin-top: 28px; }
+  .chart { position: relative; background: var(--balcao); border-radius: 14px 14px 4px 4px; padding: 14px 14px 8px; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; background: var(--trav); color: var(--sala); font-size: .8125rem; font-weight: 500; padding: 4px 8px; border-radius: 8px 8px 3px 3px; white-space: nowrap; transform: translate(-50%, -100%); display: none; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+  th { text-align: left; color: var(--po); font-weight: 500; padding: 6px 0; border-bottom: 1px solid var(--fio); }
+  td { padding: 7px 0; border-bottom: 1px solid var(--fio); vertical-align: middle; }
+  td.n, th.n { text-align: right; width: 56px; }
+  .rank td.name { padding-right: 10px; }
+  .bar { height: 6px; border-radius: 3px; background: var(--pedra); margin-top: 4px; min-width: 2px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--po); font-size: .875rem; }
+  .note { color: var(--po); font-size: .8125rem; margin-top: 28px; line-height: 1.5; }
+  .gate { max-width: 360px; margin: 80px auto; text-align: center; }
+  .gate input { width: 100%; height: 44px; margin: 14px 0 10px; padding: 0 12px; border-radius: 12px 12px 4px 4px; border: 1px solid var(--fio); background: var(--balcao); color: var(--trav); font: inherit; }
+  .btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 14px 14px 4px 4px; background: var(--pedra); color: var(--noite); font: 600 1rem Jost, sans-serif; cursor: pointer; }
+  .err { color: #e5736b; font-size: .875rem; min-height: 1.2em; }
+  .empty { color: var(--po); padding: 24px 0; text-align: center; }
+  :focus-visible { outline: 2px solid var(--luz); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+// eden · painel — José's dashboard. Data: GET /api/stats (Authorization: Bearer <ANALYTICS_KEY>).
+const KEY = "eden.painel.key", OFF = "eden.notrack";
+const app = document.getElementById("app");
+const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = (n) => Number(n || 0).toLocaleString("pt-PT");
+const plural = (n, one, many) => `${fmt(n)} ${Number(n) === 1 ? one : many}`;
+const lisbon = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(d);
+const dayLabel = (iso) => new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z")).replace(".", "");
+let range = 30;
+const tests = new URLSearchParams(location.search).get("testes") === "1"; // include preview/local traffic
+
+function gate(msg = "") {
+  app.innerHTML = `<div class="gate"><h1>eden <small>painel</small></h1>
+    <p class="muted">Chave do painel (está no ficheiro .env, ANALYTICS_KEY).</p>
+    <form id="f"><input id="k" type="password" autocomplete="current-password" aria-label="Chave do painel" required>
+    <p class="err" id="e">${esc(msg)}</p><button class="btn">Entrar</button></form></div>`;
+  document.getElementById("f").onsubmit = (e) => { e.preventDefault(); set(KEY, document.getElementById("k").value.trim()); load(); };
+  document.getElementById("k").focus();
+}
+
+async function load() {
+  const key = get(KEY);
+  if (!key) return gate();
+  const to = lisbon(new Date()), from = lisbon(new Date(Date.now() - (range - 1) * 86400000));
+  app.innerHTML = `<p class="empty">A carregar…</p>`;
+  let r;
+  try { r = await fetch(`/api/stats?from=${from}&to=${to}${tests ? "&testes=1" : ""}`, { headers: { Authorization: "Bearer " + key } }); }
+  catch { app.innerHTML = `<p class="empty">Sem ligação. Tente de novo.</p>`; return; }
+  if (r.status === 401) { set(KEY, null); return gate("Chave errada."); }
+  render(await r.json(), from, to);
+}
+
+/** Every day in the range, zero-filled (a day with no visits is a real zero). */
+function series(stats, from, to) {
+  const by = new Map(stats.days.map((d) => [d.day, d]));
+  const out = [];
+  for (let d = new Date(from + "T12:00:00Z"); lisbon(d) <= to; d = new Date(d.getTime() + 86400000)) {
+    const k = d.toISOString().slice(0, 10);
+    out.push(by.get(k) ?? { day: k, visitors: 0, visits: 0, films: 0, books: 0, bookers: 0, shares: 0 });
+  }
+  return out;
+}
+
+/** One measure, one axis: thin bars, rounded tops on the baseline, 2px gaps, hover value. */
+function bars(id, rows, field, label) {
+  const W = Math.max(280, Math.round(app.clientWidth - 28)), H = 180, top = 10, bottom = 22, left = 30;
+  const max = Math.max(1, ...rows.map((r) => r[field]));
+  const nice = Math.max(4, Math.ceil(max / 4) * 4); // counts: whole-number ticks (0, nice/2, nice)
+  const plotW = W - left, plotH = H - top - bottom, step = plotW / rows.length, bw = Math.max(2, Math.min(28, step - 2));
+  const y = (v) => top + plotH - (v / nice) * plotH;
+  let g = "";
+  for (const t of [0, nice / 2, nice]) g += `<line x1="${left}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="rgb(236 225 207 / .12)"/><text x="${left - 6}" y="${y(t) + 4}" text-anchor="end" fill="#a89a84" font-size="11">${fmt(t)}</text>`;
+  const every = Math.ceil(rows.length / Math.max(3, Math.floor(plotW / 70))); // date labels never collide
+  rows.forEach((r, i) => {
+    const x = left + i * step + (step - bw) / 2, v = r[field], h = Math.max(0, y(0) - y(v));
+    if (v > 0) g += `<path d="M${x},${y(0)} V${y(v) + Math.min(4, h)} Q${x},${y(v)} ${x + Math.min(4, bw / 2)},${y(v)} H${x + bw - Math.min(4, bw / 2)} Q${x + bw},${y(v)} ${x + bw},${y(v) + Math.min(4, h)} V${y(0)} Z" fill="#d6a892"/>`;
+    g += `<rect class="hit" x="${left + i * step}" y="${top}" width="${step}" height="${plotH}" fill="transparent" data-i="${i}"/>`;
+    if (i % every === 0) g += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" fill="#a89a84" font-size="11">${dayLabel(r.day)}</text>`;
+  });
+  return `<div class="chart" id="${id}"><h2>${label}</h2><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}">${g}</svg><div class="tip"></div></div>`;
+}
+
+function hover(id, rows, field, unit) {
+  const box = document.getElementById(id), tip = box.querySelector(".tip"), svg = box.querySelector("svg");
+  box.querySelectorAll(".hit").forEach((h) => {
+    h.addEventListener("pointerenter", () => {
+      const i = +h.dataset.i, r = rows[i], bb = h.getBoundingClientRect(), cb = box.getBoundingClientRect();
+      tip.textContent = `${dayLabel(r.day)} · ${plural(r[field], unit[0], unit[1])}`;
+      tip.style.display = "block";
+      const half = tip.offsetWidth / 2, x = bb.left - cb.left + bb.width / 2;
+      tip.style.left = `${Math.min(cb.width - half - 6, Math.max(half + 6, x))}px`;
+      tip.style.top = `${svg.getBoundingClientRect().top - cb.top + 8}px`;
+    });
+    h.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+  });
+}
+
+function ranked(title, rows, nameOf) {
+  if (!rows.length) return `<div><h2>${title}</h2><p class="empty">Ainda nada.</p></div>`;
+  const max = rows[0].n;
+  return `<div><h2>${title}</h2><table class="rank"><thead><tr><th>Nome</th><th class="n">Idas</th></tr></thead><tbody>${
+    rows.map((r) => `<tr><td class="name">${esc(nameOf(r))}<div class="bar" style="width:${Math.round((r.n / max) * 100)}%"></div></td><td class="n">${fmt(r.n)}</td></tr>`).join("")
+  }</tbody></table></div>`;
+}
+
+let last = null;
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => last && render(...last), 150); });
+function render(s, from, to) {
+  last = [s, from, to];
+  const rows = series(s, from, to), t = s.totals;
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "—");
+  const notrack = get(OFF) === "1";
+  app.innerHTML = `
+  <header><h1>eden <small>painel</small></h1><span class="muted">${dayLabel(from)} – ${dayLabel(to)}${tests ? " · com testes" : ""}</span></header>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Período">${[7, 30, 90].map((n) => `<button type="button" data-r="${n}" aria-pressed="${n === range}">${n} dias</button>`).join("")}</div>
+    <label class="check"><input type="checkbox" id="nt" ${notrack ? "checked" : ""}> Não contar este aparelho</label>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Visitantes</div><div class="v">${fmt(t.visitors)}</div><div class="s">${plural(t.visits, "visita", "visitas")}</div></div>
+    <div class="tile hero"><div class="k">Idas à bilheteira</div><div class="v">${fmt(t.books)}</div><div class="s">por ${plural(t.bookers, "visitante", "visitantes")}</div></div>
+    <div class="tile"><div class="k">Foram à bilheteira</div><div class="v">${pct(t.bookers, t.visitors)}</div><div class="s">dos visitantes</div></div>
+    <div class="tile"><div class="k">Filmes abertos</div><div class="v">${fmt(t.films)}</div></div>
+    <div class="tile"><div class="k">Partilhas</div><div class="v">${fmt(t.shares)}</div></div>
+    <div class="tile"><div class="k">Abriram como app</div><div class="v">${pct(t.installedVisitors, t.visitors)}</div><div class="s">dos visitantes</div></div>
+  </div>
+  <section>${bars("c-vis", rows, "visitors", "Visitantes por dia")}</section>
+  <section>${bars("c-book", rows, "books", "Idas à bilheteira por dia")}</section>
+  <section class="two">${ranked("Filmes com mais idas à bilheteira", s.topFilms, (r) => r.title || r.film)}${ranked("Cinemas", s.topCinemas, (r) => r.name || r.cinema)}</section>
+  <details><summary>Ver tabela por dia</summary><table><thead><tr><th>Dia</th><th class="n">Visitantes</th><th class="n">Visitas</th><th class="n">Filmes</th><th class="n">Bilheteira</th><th class="n">Partilhas</th></tr></thead><tbody>${
+    rows.slice().reverse().map((r) => `<tr><td>${dayLabel(r.day)}</td><td class="n">${fmt(r.visitors)}</td><td class="n">${fmt(r.visits)}</td><td class="n">${fmt(r.films)}</td><td class="n">${fmt(r.books)}</td><td class="n">${fmt(r.shares)}</td></tr>`).join("")
+  }</tbody></table></details>
+  <p class="note"><b>Idas à bilheteira</b> = toques numa hora de sessão, que abrem a página de compra do cinema. As compras acontecem no site de cada cinema e não são visíveis aqui.<br>
+  <b>Visitantes</b> = pessoas diferentes por dia, somadas no período (código anónimo que muda todos os dias; sem cookies). Pré-visualizações e testes locais não contam.</p>`;
+  hover("c-vis", rows, "visitors", ["visitante", "visitantes"]);
+  hover("c-book", rows, "books", ["ida", "idas"]);
+  app.querySelectorAll(".seg button").forEach((b) => b.onclick = () => { range = +b.dataset.r; load(); });
+  document.getElementById("nt").onchange = (e) => set(OFF, e.target.checked ? "1" : null);
+}
+
+load();
+</script>
+</body>
+</html>

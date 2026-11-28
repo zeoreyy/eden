@@ -3,6 +3,7 @@ import type { Film, Programme } from "@eden/shared";
 import { useT } from "../lib/i18n.ts";
 import { filmSchedule } from "../lib/programme.ts";
 import { shareSession } from "../lib/share.ts";
+import { track } from "../lib/track.ts";
 import { longDate } from "../lib/time.ts";
 import { FilmFacts, Poster } from "./FilmCard.tsx";
 import { Chip } from "./Session.tsx";
@@ -34,6 +35,7 @@ export function FilmSheet({ p, film, today, now, litSession, onClose }: {
 }) {
   const { t, lang } = useT();
   const days = filmSchedule(p, film.key, today, now);
+  useEffect(() => { track("film", { film: film.key, title: film.title }); }, [film.key]); // eslint-disable-line react-hooks/exhaustive-deps
   // A shared link (…?sessao=) opens the sheet on that session.
   useEffect(() => {
     if (!litSession) return;
@@ -59,7 +61,7 @@ export function FilmSheet({ p, film, today, now, litSession, onClose }: {
               <p className="cinema-name">{cinema.shortName}</p>
               <div className="chips">
                 {sessions.map((s) => (
-                  <Chip key={s.id} s={s} showCinema={false} lit={s.id === litSession}
+                  <Chip key={s.id} s={s} filmTitle={film.title} showCinema={false} lit={s.id === litSession}
                     onShare={() => void shareSession(film, s, today, lang, t)} />
                 ))}
               </div>

@@ -17,6 +17,12 @@
     // Not a secret. Created with `wrangler kv namespace create eden-programme`.
     { "binding": "PROGRAMME", "id": "eedc8a602b18485984c99b334eb9a6a4" }
   ],
+  // Own analytics (visits, films opened, taps to booking): one SQLite-backed Durable Object (free plan;
+  // no extra token permissions, unlike D1). The dashboard reads it at /painel with ANALYTICS_KEY (a secret).
+  "durable_objects": {
+    "bindings": [{ "name": "ANALYTICS", "class_name": "Analytics" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Analytics"] }],
   // 8787 is taken by another local project.
   "dev": { "port": 8799 },
   "observability": {
