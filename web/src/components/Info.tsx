@@ -9,7 +9,7 @@ import { Sheet } from "./Sheet.tsx";
 const FEEDBACK_EMAIL = "zemariaorey@gmail.com";
 
 /** "i" in the header → what eden is, how it works, share it, send feedback. */
-export function InfoSheet({ onClose, onTour }: { onClose: () => void; onTour: () => void }) {
+export function InfoSheet({ onClose, onTour, onAddToHome }: { onClose: () => void; onTour: () => void; onAddToHome?: () => void }) {
   const { t } = useT();
   useEffect(() => { prepareShareVideo(); }, []);
   return (
@@ -20,6 +20,7 @@ export function InfoSheet({ onClose, onTour }: { onClose: () => void; onTour: ()
         <p className="info-line">{t.aboutLine}</p>
         <div className="info-actions">
           <button type="button" className="btn-line" onClick={onTour}>{t.howItWorks}</button>
+          {onAddToHome && <button type="button" className="btn-line" onClick={onAddToHome}>{t.addToHome}</button>}
           <button type="button" className="btn-line" onClick={() => void shareApp(t)}>
             <ShareGlyph size={12} /> {t.shareApp}
           </button>

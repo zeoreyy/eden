@@ -1,48 +1,20 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n.ts";
-import { installEvent, isStandalone, onInstallEvent, platform, promptInstall } from "../lib/device.ts";
 import { Emblem } from "./Art.tsx";
-import { ShareGlyph } from "./Session.tsx";
 
 export const TOUR_KEY = "eden.tour.v1";
 export const tourSeen = () => { try { return localStorage.getItem(TOUR_KEY) === "1"; } catch { return true; } };
 const markSeen = () => { try { localStorage.setItem(TOUR_KEY, "1"); } catch { /* storage blocked */ } };
 
-/** The add-to-home steps for this exact phone/browser (José: iPhones differ — Safari 26 hides Share under ⋯). */
-export function InstallSteps() {
-  const { t } = useT();
-  const [, force] = useState(0);
-  useEffect(() => onInstallEvent(() => force((n) => n + 1)), []);
-  const plat = platform();
-  if (installEvent()) {
-    return <button type="button" className="btn-solid" onClick={() => void promptInstall()}>{t.installApp}</button>;
-  }
-  const steps = t.installSteps[plat] ?? [];
-  return (
-    <ol className="install-steps">
-      {steps.map((s, i) => (
-        <li key={i}><span className="step-n">{i + 1}</span><span>{withGlyph(s)}</span></li>
-      ))}
-    </ol>
-  );
-}
-
-/** "Toque em Partilhar" → the share glyph stays glued to the word. */
-function withGlyph(s: string) {
-  const m = s.match(/^(.*?)(Partilhar|Share)(.*)$/);
-  if (!m) return s;
-  return <>{m[1]}<span className="nowrap">{m[2]} <ShareGlyph size={12} /></span>{m[3]}</>;
-}
-
-interface Step { sel?: string; title?: string; text: string; install?: boolean }
+interface Step { sel?: string; title?: string; text: string }
 
 /**
  * Guided tour on the real app (José: light up the right place, not separate screens).
- * Shown once per device after the splash; "Como funciona" in the info sheet replays it.
+ * Shown once per device after the splash (on a phone: in the home-screen app, after the add-to-home screen);
+ * "Como funciona" in the info sheet replays it.
  */
 export function Tour({ onDone }: { onDone: () => void }) {
   const { t } = useT();
-  const canInstall = !isStandalone() && platform() !== "desktop";
   const steps: Step[] = [
     { title: t.tourWelcomeTitle, text: t.tourWelcome },
     { sel: '[data-tour="days"]', text: t.tourDays },
@@ -51,7 +23,6 @@ export function Tour({ onDone }: { onDone: () => void }) {
     { sel: ".list .chips .chip", text: t.tourChip },
     { sel: ".tabs", text: t.tourTabs },
     { sel: '[data-tour="info"]', text: t.tourInfo },
-    ...(canInstall ? [{ title: t.installTitleTour, text: "", install: true }] : []),
   ];
   const [i, setI] = useState(0);
   const card = useRef<HTMLDivElement>(null);
@@ -103,7 +74,6 @@ export function Tour({ onDone }: { onDone: () => void }) {
         {!hole && <Emblem size={34} bg="var(--color-balcao)" />}
         {step.title && <p className="tour-title">{step.title}</p>}
         {step.text && <p className="tour-text">{step.text}</p>}
-        {step.install && <InstallSteps />}
         <div className="tour-foot">
           <span className="tour-dots"><span className="sr-only">{t.stepOf(i + 1, steps.length)}</span>{steps.map((_, k) => <i key={k} aria-hidden="true" className={k === i ? "on" : ""} />)}</span>
           {!last && <button type="button" className="btn-quiet" onClick={finish}>{t.skipTour}</button>}

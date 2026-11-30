@@ -268,3 +268,23 @@ main { position: relative; z-index: 1; }
 .step-n { font-family: var(--font-display); color: var(--color-pedra); font-size: 1.1rem; min-width: 14px; }
 .install-text .install-steps { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .sheet[open] .sheet-body { animation: none; } }
+
+/* ── First open on a phone: add to home screen (before the tour) ── */
+.gate { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: calc(28px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); background: radial-gradient(120% 70% at 50% 0%, var(--color-balcao), var(--color-noite) 70%); color: var(--color-travertino); }
+.gate-box { width: 100%; max-width: 420px; margin: auto 0 0; text-align: center; }
+.gate-box:focus { outline: none; }
+.gate-box > svg { display: block; margin: 0 auto 14px; }
+.gate-title { font: 400 1.85rem/1.12 var(--font-display); color: var(--color-pedra); margin: 0 0 10px; text-wrap: balance; }
+.gate-line { margin: 0 auto 22px; max-width: 32ch; color: var(--color-po); line-height: 1.45; }
+.gate .install-steps { gap: 10px; margin: 0; }
+.gate .install-steps li { padding: 12px 14px; background: rgb(26 22 19 / .7); border: 1px solid var(--fio); border-radius: 14px 14px 5px 5px; line-height: 1.4; }
+.gate .step-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--color-pedra); color: var(--color-noite); font-weight: 600; font-size: .85rem; }
+.key { display: inline-grid; place-items: center; min-width: 28px; height: 26px; padding: 0 6px; vertical-align: middle; margin-left: 1px; border-radius: 8px; background: var(--color-travertino); color: var(--color-noite); }
+.key svg { display: block; }
+.install-hint { margin: 12px 2px 0; color: var(--color-po); font-size: .82rem; line-height: 1.45; text-align: left; }
+.gate-one { display: grid; gap: 4px; }
+.gate-one .install-hint { text-align: center; }
+.gate-install { width: 100%; min-height: 52px; padding: 0 28px; font-size: 1.05rem; }
+.gate-done { margin: 0; padding: 14px; border: 1px solid var(--pedra-fio); border-radius: 14px 14px 5px 5px; color: var(--color-luz); }
+/* As big as the install button (José): just looking around is a real choice, nobody gets stuck here. */
+.gate-skip { width: 100%; max-width: 420px; margin: 20px 0 auto; min-height: 52px; padding: 0 20px; border: 1px solid var(--pedra-fio); border-radius: 16px 16px 5px 5px; color: var(--color-travertino); font-size: 1.05rem; font-weight: 500; }

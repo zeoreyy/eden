@@ -14,7 +14,7 @@ const b = await chromium.launch();
 // A normal phone UA: the Worker skips headless/bot user agents (that filter is tested separately).
 const v = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"],
   userAgent: "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" });
-await v.addInitScript(() => localStorage.setItem("eden.tour.v1", "1"));
+await v.addInitScript(() => { localStorage.setItem("eden.tour.v1", "1"); localStorage.setItem("eden.install.gate", "1"); });
 const p = await v.newPage();
 await p.goto(base + "/", { waitUntil: "networkidle" });
 await p.waitForSelector(".splash", { state: "detached" });

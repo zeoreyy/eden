@@ -15,7 +15,7 @@ const b = await chromium.launch();
 const errors: string[] = [];
 async function ctx(opts: { ua?: string; tourDone?: boolean } = {}): Promise<BrowserContext> {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: "dark", serviceWorkers: "block", locale: "pt-PT", timezoneId: "Europe/Lisbon", ...(opts.ua ? { userAgent: opts.ua, isMobile: true, hasTouch: true } : {}) });
-  if (opts.tourDone !== false) await c.addInitScript(() => { localStorage.setItem("eden.tour.v1", "1"); localStorage.setItem("eden.install.dismissed", String(Date.now())); });
+  if (opts.tourDone !== false) await c.addInitScript(() => { localStorage.setItem("eden.tour.v1", "1"); localStorage.setItem("eden.install.gate", "1"); localStorage.setItem("eden.install.dismissed", String(Date.now())); });
   return c;
 }
 const settle = (p: Page) => p.waitForSelector(".splash", { state: "detached", timeout: 15000 });

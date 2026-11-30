@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CINEMA_BY_ID } from "@eden/shared";
 import type { Film, Programme } from "@eden/shared";
 import { LangContext, initialLang, saveLang, strings, useT, type Lang } from "./lib/i18n.ts";
@@ -11,6 +11,7 @@ import { FilmCard } from "./components/FilmCard.tsx";
 import { FilmSheet } from "./components/FilmSheet.tsx";
 import { CinemaList } from "./components/Cinemas.tsx";
 import { InfoSheet, Toaster } from "./components/Info.tsx";
+import { InstallGate, canAddToHome, needsGate } from "./components/InstallGate.tsx";
 import { InstallPrompt } from "./components/InstallPrompt.tsx";
 import { SearchBar } from "./components/Search.tsx";
 import { Splash } from "./components/Splash.tsx";
@@ -28,13 +29,25 @@ export function App() {
   const [route, go] = useRoute();
   const [info, setInfo] = useState(false);
   useEffect(() => { track("visit"); }, []);
+  // First open on a phone's browser: add eden to the home screen before anything else (José). It sits under the
+  // splash, so the facade fades straight into it. A shared film link shows the film first, then this.
+  const [gate, setGate] = useState<null | "first" | "again">(null);
+  const gateAsked = useRef(false);
+  const installedHere = useRef(false); // Android installed from here: the tour waits for the home-screen app
+  useEffect(() => {
+    if (load.state !== "ready" || gateAsked.current || route.film || !needsGate()) return;
+    gateAsked.current = true;
+    if (location.pathname + location.search !== "/") go({ tab: "semana" }, { replace: true }); // the home-screen icon opens eden's home
+    setGate("first");
+  }, [load.state, route.film]); // eslint-disable-line react-hooks/exhaustive-deps
   // Guided tour: once per device, after the splash has walked you in (or replayed from the info sheet).
+  // On a phone that's in the home-screen app, or in the browser after "Continuar no browser".
   const [tour, setTour] = useState(false);
   useEffect(() => {
-    if (load.state !== "ready" || tourSeen() || route.film || route.tab !== "semana") return;
-    const id = setTimeout(() => setTour(true), 2300);
+    if (load.state !== "ready" || gate || needsGate() || installedHere.current || tourSeen() || route.film || route.tab !== "semana") return;
+    const id = setTimeout(() => setTour(true), gateAsked.current ? 350 : 2300);
     return () => clearTimeout(id);
-  }, [load.state]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [load.state, gate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <LangContext.Provider value={ctx}>
@@ -60,8 +73,10 @@ export function App() {
         {load.state === "ready" && <Screens p={load.programme} route={route} go={go} />}
       </main>
       <TabBar route={route} go={go} />
-      {load.state === "ready" && !tour && <InstallPrompt />}
-      {info && <InfoSheet onClose={() => setInfo(false)} onTour={() => { setInfo(false); go({ tab: "semana" }); setTimeout(() => setTour(true), 350); }} />}
+      {load.state === "ready" && !tour && !gate && <InstallPrompt />}
+      {gate && <InstallGate again={gate === "again"} onClose={(installed) => { installedHere.current ||= installed; setGate(null); }} />}
+      {info && <InfoSheet onClose={() => setInfo(false)} onTour={() => { setInfo(false); go({ tab: "semana" }); setTimeout(() => setTour(true), 350); }}
+        onAddToHome={canAddToHome() ? () => { setInfo(false); setGate("again"); } : undefined} />}
       {tour && load.state === "ready" && <Tour onDone={() => setTour(false)} />}
       <Toaster />
     </LangContext.Provider>

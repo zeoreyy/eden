@@ -37,7 +37,8 @@ One clean search field (PT or original title, accents ignored) above the day sel
 ## Share, info, first visit
 - **Share a session** from the film sheet (small share glyph on each time): "The Hunger Games · hoje 21:30 · Odivelas?" + a link `/s/<session>` whose preview shows the poster; opening it lands on that film with the session lit.
 - **Info ("i")**: what eden is, how it works (replays the tour), share eden, send feedback (email), a line on the Éden and the "Galo". No "built by" line.
-- **First visit**: a guided tour on the real app (lights up the day selector, search, a film, a time, the tabs, "i"), ending with add-to-home steps for that exact phone/browser. Once per device.
+- **First visit on a phone, in the browser**: before anything else, a full screen "Primeiro, ponha a eden no ecrã principal" with the steps for that exact phone/browser (iOS 26 Safari ⋯ → Partilhar, older Safari, iOS Chrome/Firefox, in-app browsers like Instagram/Facebook, Android Chrome, Samsung Internet), the real buttons drawn inline; Chrome's one-tap "Instalar a eden" when it offers one. A big "Continuar no browser" button lets people just look around (José: nobody gets stuck). A shared film link shows the film first, then this screen. Re-openable from "i" ("Pôr no ecrã principal").
+- **Guided tour** on the real app (lights up the day selector, search, a film, a time, the tabs, "i"): once per device, in the home-screen app (or in the browser after "Continuar no browser"; on desktop straight away).
 
 ## Movie card
 Poster · title · original title (if different) · year · runtime · IMDb rating · next session times as small chips.

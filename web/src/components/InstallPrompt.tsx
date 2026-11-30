@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useT } from "../lib/i18n.ts";
-import { isStandalone, platform } from "../lib/device.ts";
 import { Emblem } from "./Art.tsx";
-import { InstallSteps, tourSeen } from "./Tour.tsx";
+import { canAddToHome, InstallSteps, needsGate } from "./InstallGate.tsx";
+import { tourSeen } from "./Tour.tsx";
 
 const KEY = "eden.install.dismissed";
 const QUIET_DAYS = 14;
@@ -12,14 +12,14 @@ function dismissedRecently(): boolean {
 }
 
 /**
- * "Add to home screen" pop-up, for people who already did (or skipped) the tour. Same per-phone steps as the
- * tour's last step. Never when installed or on desktop; "Agora não" quiets it for 14 days.
+ * Small "add to home screen" reminder for people who chose "Continuar no browser" on the first-open screen.
+ * Never when installed or on desktop; "Agora não" quiets it for 14 days.
  */
 export function InstallPrompt() {
   const { t } = useT();
   const [show, setShow] = useState(false);
   useEffect(() => {
-    if (isStandalone() || platform() === "desktop" || dismissedRecently() || !tourSeen()) return;
+    if (!canAddToHome() || needsGate() || dismissedRecently() || !tourSeen()) return;
     const id = setTimeout(() => setShow(true), 4000); // after the splash, once the list is on screen
     return () => clearTimeout(id);
   }, []);
